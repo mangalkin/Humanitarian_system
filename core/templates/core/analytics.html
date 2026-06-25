@@ -1,0 +1,85 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📈 Аналітика та Звітність</h2>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Повернутися до запитів</a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-primary text-center h-100">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase">Всього запитів у системі</h6>
+                <h1 class="display-4 text-primary fw-bold">{{ total_requests }}</h1>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm border-success text-center h-100">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase">Виконані / Відправлені</h6>
+                <h1 class="display-4 text-success fw-bold">{{ completed_requests }}</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-info text-center h-100">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase">Сформовано накладних</h6>
+                <h1 class="display-4 text-info fw-bold">{{ total_deliveries }}</h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-dark mb-5">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">📦 Обсяг виданої допомоги за категоріями</h5>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Категорія товарів</th>
+                    <th class="text-end pe-4">Загальна видана кількість</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for volume in category_volumes %}
+                <tr>
+                    <td>
+                        <strong>{{ volume.resource__category__name|default:"Без категорії" }}</strong>
+                    </td>
+                    <td class="text-end pe-4">
+                        <span class="badge bg-primary fs-6">
+                            {{ volume.total_issued }} {{ volume.resource__unit }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="2" class="text-center text-muted py-4">Ще не було жодної видачі допомоги.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card shadow border-success">
+    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center py-3">
+        <h5 class="mb-0">📑 Експорт даних для аудиту</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted mb-4">
+            Згенеруйте повний реєстр усіх транзакцій (видачі допомоги) у форматі CSV. Цей файл можна відкрити в Microsoft Excel або Google Sheets для подальшого аналізу та створення звітності для донорів. Дані включають ідентифікатори заявок, назви товарів, їх кількість та ПІБ відповідальних координаторів.
+        </p>
+        <a href="{% url 'export_csv' %}" class="btn btn-success btn-lg shadow-sm">
+            ⬇️ Завантажити звіт (CSV)
+        </a>
+    </div>
+</div>
+{% endblock %}

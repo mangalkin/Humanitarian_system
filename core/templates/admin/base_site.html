@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}
+
+{% block userlinks %}
+    <a href="{% url 'analytics' %}" style="color: #66ff66; font-weight: bold; margin-right: 10px;">
+        📊 Аналітика системи
+    </a> / 
+    
+    {{ block.super }}
+{% endblock %}

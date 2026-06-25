@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelpSystem | Ланцюг Прозорості</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #004aad;
+            --secondary-color: #0096c7;
+        }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Segoe UI', Roboto, sans-serif; background-color: #f8fafd; overflow-x: hidden; }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)) !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, rgba(0, 74, 173, 0.85), rgba(0, 150, 199, 0.7)), url('https://picsum.photos/1920/1080?random=1') center/cover;
+            color: white;
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+            padding-bottom: 50px;
+        }
+        .nav-user-btn {
+                max-width: 200px; /* Обмеження ширини для довгих імен */
+                overflow: hidden;
+                text-overflow: ellipsis;
+        }
+        .btn-custom {
+            background-color: white;
+            color: var(--primary-color);
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border-radius: 30px;
+        }
+        .btn-custom:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            color: var(--primary-color);
+        }
+
+        /* ПОВЕРНУТО СТАРІ СИНІ ІКОНКИ З ВАШОГО КОДУ */
+        .feature-icon {
+            font-size: 3rem;
+            color: #0d6efd;
+            margin-bottom: 15px;
+            transition: transform 0.3s ease;
+        }
+        .feature-box:hover .feature-icon { transform: translateY(-10px) scale(1.1); }
+
+        section { padding-top: 100px; padding-bottom: 80px; }
+        
+        .gallery-img { border-radius: 15px; transition: all 0.4s ease; cursor: pointer; }
+        .gallery-img:hover { transform: scale(1.03); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+
+        .alerts-container { position: fixed; top: 90px; left: 50%; transform: translateX(-50%); z-index: 1050; width: 90%; max-width: 600px; }
+        
+        .stat-number { font-size: 4rem; font-weight: 800; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+
+        @media (max-width: 991px) {
+            .navbar-collapse {
+                background-color: var(--primary-color);
+                padding: 20px;
+                border-radius: 10px;
+                margin-top: 15px;
+                text-align: center;
+                box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            }
+            .navbar-nav .nav-item { margin-bottom: 10px; font-size: 1.1rem; }
+            
+            /* Робимо кнопки у меню на всю ширину екрана */
+            .d-flex.align-items-center { 
+                flex-direction: column; 
+                width: 100%; 
+                gap: 15px; 
+                align-items: stretch !important; 
+            }
+            .d-flex.align-items-center a, .d-flex.align-items-center form, .d-flex.align-items-center button {
+                width: 100%; 
+                margin: 0 !important;
+            }
+            .nav-auth-group .btn {
+            height: 48px; /* Трохи вища для головної сторінки */
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            vertical-align: middle;
+            }
+            .nav-user-btn {
+                max-width: 180px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+
+        /* Телефони (до 768px) */
+        @media (max-width: 768px) {
+            section { padding-top: 60px; padding-bottom: 50px; }
+            
+            .hero-section {
+                min-height: 70vh;
+                clip-path: polygon(0 0, 100% 0, 100% 97%, 0 100%);
+                padding-top: 100px;
+            }
+            .hero-section h1 { font-size: 2.2rem; }
+            .hero-section p.lead { font-size: 1.1rem !important; }
+            
+            .stat-number { font-size: 3rem; }
+            .gallery-img { height: 250px !important; }
+            #stats { margin-top: -30px; }
+            
+            .hero-section .btn-lg {
+                display: block;
+                width: 100%;
+                margin-bottom: 15px;
+                margin-right: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'home' %}">
+                <span class="fs-4">🤝 HelpSystem</span>
+            </a>
+            
+            <button class="navbar-toggler shadow-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-end" id="mainNavbar">
+                <div class="d-flex flex-column flex-lg-row align-items-center gap-3 ms-lg-3 mt-3 mt-lg-0">
+                    
+                    {% if user.is_authenticated %}
+                        {% if user.role == 'applicant' %}
+                            <a href="{% url 'applicant_dashboard' %}" 
+                               class="btn btn-light text-primary rounded-pill shadow-sm w-100 w-lg-auto fw-bold px-4 text-nowrap text-truncate" 
+                               style="max-width: 220px;">
+                                👤 {{ user.full_name }}
+                            </a>
+                        {% else %}
+                            <a href="{% url 'profile' %}" 
+                               class="btn btn-light text-primary rounded-pill shadow-sm w-100 w-lg-auto fw-bold px-4 text-nowrap text-truncate" 
+                               style="max-width: 220px;">
+                                👤 {{ user.full_name }}
+                            </a>
+                        {% endif %}
+                        
+                        <form action="{% url 'logout' %}" method="POST" class="d-inline m-0 w-100 w-lg-auto">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger rounded-pill shadow-sm w-100 fw-bold px-4 text-nowrap">Вихід</button>
+                        </form>
+
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline-light rounded-pill px-4 w-100 w-lg-auto fw-bold text-nowrap">Увійти</a>
+                        <a href="{% url 'register' %}" class="btn btn-light text-primary rounded-pill shadow-sm px-4 w-100 w-lg-auto fw-bold text-nowrap">Реєстрація</a>
+                    {% endif %}
+                    
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+            <div class="alerts-container">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert" style="border-left: 5px solid currentcolor; border-radius: 12px;">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

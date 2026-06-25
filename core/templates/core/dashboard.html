@@ -1,0 +1,119 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <h2 class="fw-bold mb-0" style="color: var(--primary-color);">📋 Координація запитів</h2>
+    <a href="{% url 'analytics' %}" class="btn btn-info text-white shadow-sm fw-bold rounded-pill px-4 py-3 py-md-2 w-100 w-md-auto text-center" style="background: linear-gradient(135deg, #0dcaf0, #0bacce); border: none;">
+        📊 Аналітика системи
+    </a>
+</div>
+
+<div class="card shadow-sm border-0 mb-4 bg-white" style="border-radius: 20px;">
+    <div class="card-body p-4">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-12 col-md-4">
+                <label class="form-label text-muted small fw-bold text-uppercase mb-1">Пошук</label>
+                <input type="text" name="search" class="form-control bg-light border-0 py-3 py-md-2 px-3 shadow-none" 
+                       placeholder="ID або ПІБ заявника..." value="{{ request.GET.search }}" style="border-radius: 12px;">
+            </div>
+            
+            <div class="col-12 col-sm-6 col-md-3">
+                <label class="form-label text-muted small fw-bold text-uppercase mb-1">Статус</label>
+                <select name="status" class="form-select bg-light border-0 py-3 py-md-2 px-3 shadow-none" style="border-radius: 12px; cursor: pointer;">
+                    <option value="">Всі статуси</option>
+                    <option value="new" {% if request.GET.status == 'new' %}selected{% endif %}>🔵 Нові</option>
+                    <option value="approved" {% if request.GET.status == 'approved' %}selected{% endif %}>🟣 Схвалені</option>
+                    <option value="dispatched" {% if request.GET.status == 'dispatched' %}selected{% endif %}>🟡 Видані</option>
+                    <option value="completed" {% if request.GET.status == 'completed' %}selected{% endif %}>🟢 Завершені</option>
+                </select>
+            </div>
+            
+            <div class="col-12 col-sm-6 col-md-3">
+                <label class="form-label text-muted small fw-bold text-uppercase mb-1">Сортування</label>
+                <select name="sort" class="form-select bg-light border-0 py-3 py-md-2 px-3 shadow-none" style="border-radius: 12px; cursor: pointer;">
+                    <option value="-created_at" {% if request.GET.sort == '-created_at' %}selected{% endif %}>⏱ Найновіші</option>
+                    <option value="created_at" {% if request.GET.sort == 'created_at' %}selected{% endif %}>⏱ Найстаріші</option>
+                    <option value="applicant_name" {% if request.GET.sort == 'applicant_name' %}selected{% endif %}>🔤 За алфавітом (А-Я)</option>
+                </select>
+            </div>
+            
+            <div class="col-12 col-md-2 d-flex gap-2 mt-4 mt-md-0">
+                <button type="submit" class="btn btn-primary flex-grow-1 py-3 py-md-2 fw-bold shadow-sm" style="border-radius: 12px;">
+                    Знайти
+                </button>
+                <a href="{% url 'dashboard' %}" class="btn btn-light text-muted py-3 py-md-2 px-3 shadow-sm d-flex align-items-center justify-content-center" style="border-radius: 12px; min-width: 45px;" title="Скинути фільтри">
+                    ✖
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0" style="border-radius: 20px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="border-radius: 20px; overflow: hidden; min-width: 900px;">
+                <thead class="table-light text-muted">
+                    <tr>
+                        <th class="ps-4 py-3">ID</th>
+                        <th class="py-3">Заявник</th>
+                        <th class="py-3" style="width: 20%;">Опис потреби</th>
+                        <th class="py-3">Замовлені товари</th> 
+                        <th class="py-3">Статус</th>
+                        <th class="py-3">Створено</th>
+                        <th class="pe-4 py-3 text-end">Дії</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requests %}
+                    <tr style="transition: background-color 0.2s ease;">
+                        <td class="ps-4 fw-bold text-muted">#{{ req.request_id }}</td>
+                        <td><strong class="text-dark">{{ req.created_by_user.full_name }}</strong></td>
+                        <td class="text-muted small">{{ req.description|truncatechars:40 }}</td>
+                        
+                        <td>
+                            {% if req.items.all %}
+                                <ul class="list-unstyled mb-0 small">
+                                {% for item in req.items.all %}
+                                    <li class="mb-1">
+                                        <span class="badge bg-secondary" style="font-size: 0.7em;">{{ item.resource.category.name }}</span> 
+                                        {{ item.resource.name }} — <strong class="text-primary">{{ item.quantity_requested }} {{ item.resource.unit }}</strong>
+                                    </li>
+                                {% endfor %}
+                                </ul>
+                            {% else %}
+                                <span class="badge bg-light text-muted border">Тільки текст</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge rounded-pill px-3 py-2 text-nowrap
+                                {% if req.status == 'new' %}bg-info
+                                {% elif req.status == 'approved' %}bg-primary
+                                {% elif req.status == 'dispatched' %}bg-warning text-dark
+                                {% elif req.status == 'completed' %}bg-success
+                                {% else %}bg-secondary{% endif %}">
+                                {{ req.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="text-muted small text-nowrap">
+                            <span class="fw-bold">{{ req.created_at|date:"d.m.Y" }}</span><br>{{ req.created_at|date:"H:i" }}
+                        </td>
+                        <td class="pe-4 text-end">
+                            <a href="{% url 'request_detail' req.request_id %}" class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-bold text-nowrap">Деталі ланцюжка</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <div class="fs-1 mb-3 opacity-50">📭</div>
+                            <h5 class="fw-bold">Запитів не знайдено</h5>
+                            <p class="mb-0">Спробуйте змінити критерії фільтрації.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

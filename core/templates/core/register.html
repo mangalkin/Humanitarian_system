@@ -1,0 +1,60 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="card shadow-lg border-0" style="width: 100%; max-width: 500px; border-radius: 20px; overflow: hidden;">
+        
+        <div class="card-header text-white text-center py-4" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+            <h3 class="mb-0 fw-bold">Створення акаунту</h3>
+            <p class="mb-0 text-white-50 small">Приєднуйтесь до нас</p>
+        </div>
+        
+        <div class="card-body p-4 p-md-5">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold mb-1">ПІБ (Повне ім'я)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">👤</span>
+                        <input type="text" name="full_name" class="form-control bg-light border-start-0 ps-0" placeholder="Шевченко Тарас Григорович" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold mb-1">Електронна пошта</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">📧</span>
+                        <input type="email" name="email" class="form-control bg-light border-start-0 ps-0" placeholder="ваша.пошта@example.com" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold mb-1">Номер телефону</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">📞</span>
+                        <input type="text" name="phone_number" class="form-control bg-light border-start-0 ps-0" placeholder="+380 (50) 123-45-67" required>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-bold mb-1">Придумайте пароль</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">🔒</span>
+                        <input type="password" name="password" class="form-control bg-light border-start-0 ps-0" placeholder="Мінімум 8 символів" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold mb-3" style="border-radius: 30px;">
+                    Зареєструватися
+                </button>
+            </form>
+            
+            <div class="text-center mt-3">
+                <span class="text-muted">Вже маєте акаунт?</span> 
+                <a href="{% url 'login' %}" class="fw-bold" style="color: var(--secondary-color); text-decoration: none;">Увійти тут</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

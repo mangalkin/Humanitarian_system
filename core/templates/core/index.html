@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ланцюг Прозорості | Гуманітарна допомога</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #004aad;
+            --secondary-color: #0096c7;
+        }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Segoe UI', Roboto, sans-serif; background-color: #f8fafd; overflow-x: hidden; }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)) !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, rgba(0, 74, 173, 0.85), rgba(0, 150, 199, 0.7)), url('https://picsum.photos/1920/1080?random=1') center/cover;
+            color: white;
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+            padding-bottom: 50px;
+        }
+        .nav-user-btn {
+                max-width: 200px; /* Обмеження ширини для довгих імен */
+                overflow: hidden;
+                text-overflow: ellipsis;
+        }
+        .btn-custom {
+            background-color: white;
+            color: var(--primary-color);
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border-radius: 30px;
+        }
+        .btn-custom:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            color: var(--primary-color);
+        }
+
+        /* ПОВЕРНУТО СТАРІ СИНІ ІКОНКИ З ВАШОГО КОДУ */
+        .feature-icon {
+            font-size: 3rem;
+            color: #0d6efd;
+            margin-bottom: 15px;
+            transition: transform 0.3s ease;
+        }
+        .feature-box:hover .feature-icon { transform: translateY(-10px) scale(1.1); }
+
+        section { padding-top: 100px; padding-bottom: 80px; }
+        
+        .gallery-img { border-radius: 15px; transition: all 0.4s ease; cursor: pointer; }
+        .gallery-img:hover { transform: scale(1.03); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+
+        .alerts-container { position: fixed; top: 90px; left: 50%; transform: translateX(-50%); z-index: 1050; width: 90%; max-width: 600px; }
+        
+        .stat-number { font-size: 4rem; font-weight: 800; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+
+        /* ====================================================
+           АДАПТИВНІСТЬ ДЛЯ МОБІЛЬНИХ ПРИСТРОЇВ (МЕДІА-ЗАПИТИ)
+           ==================================================== */
+        
+        /* Планшети та мобільне меню (до 991px) */
+        @media (max-width: 991px) {
+            .navbar-collapse {
+                background-color: var(--primary-color);
+                padding: 20px;
+                border-radius: 10px;
+                margin-top: 15px;
+                text-align: center;
+                box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            }
+            .navbar-nav .nav-item { margin-bottom: 10px; font-size: 1.1rem; }
+            
+            /* Робимо кнопки у меню на всю ширину екрана */
+            .d-flex.align-items-center { 
+                flex-direction: column; 
+                width: 100%; 
+                gap: 15px; 
+                align-items: stretch !important; 
+            }
+            .d-flex.align-items-center a, .d-flex.align-items-center form, .d-flex.align-items-center button {
+                width: 100%; 
+                margin: 0 !important;
+            }
+            .nav-auth-group .btn {
+            height: 48px; /* Трохи вища для головної сторінки */
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            vertical-align: middle;
+            }
+            .nav-user-btn {
+                max-width: 180px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+
+        /* Телефони (до 768px) */
+        @media (max-width: 768px) {
+            section { padding-top: 60px; padding-bottom: 50px; }
+            
+            .hero-section {
+                min-height: 70vh;
+                clip-path: polygon(0 0, 100% 0, 100% 97%, 0 100%);
+                padding-top: 100px;
+            }
+            .hero-section h1 { font-size: 2.2rem; }
+            .hero-section p.lead { font-size: 1.1rem !important; }
+            
+            .stat-number { font-size: 3rem; }
+            .gallery-img { height: 250px !important; }
+            #stats { margin-top: -30px; }
+            
+            .hero-section .btn-lg {
+                display: block;
+                width: 100%;
+                margin-bottom: 15px;
+                margin-right: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body data-bs-spy="scroll" data-bs-target="#mainNavbar" data-bs-offset="100">
+
+    <nav id="mainNavbar" class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold fs-4" href="#home">🤝 HelpSystem</a>
+            <button class="navbar-toggler shadow-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link fw-bold" href="#home">Головна</a></li>
+                    <li class="nav-item"><a class="nav-link fw-bold" href="#about">Про систему</a></li>
+                    <li class="nav-item"><a class="nav-link fw-bold" href="#gallery">Галерея</a></li>
+                    <li class="nav-item"><a class="nav-link fw-bold" href="#contacts">Контакти</a></li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    {% if user.is_authenticated %}
+                        {% if user.role == 'applicant' %}
+                            <a href="{% url 'applicant_dashboard' %}" class="btn btn-light text-primary fw-bold me-3 rounded-pill shadow-sm px-4 py-2">
+                                👤 {{ user.full_name }}
+                            </a>
+                        {% else %}
+                            <a href="{% url 'profile' %}" class="btn btn-light text-primary fw-bold me-3 rounded-pill shadow-sm px-4 py-2">
+                                👤 {{ user.full_name }}
+                            </a>
+                        {% endif %}
+
+                        <form action="{% url 'logout' %}" method="POST" class="m-0 p-0 d-flex">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger rounded-pill shadow-sm px-4 py-2 fw-bold w-100">Вихід</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline-light me-2 rounded-pill px-4 py-2 fw-bold">Увійти</a>
+                        <a href="{% url 'register' %}" class="btn btn-light text-primary fw-bold rounded-pill px-4 py-2 shadow-sm">Реєстрація</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="alerts-container">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <section id="home" class="hero-section text-center">
+        <div class="container" data-aos="zoom-out" data-aos-duration="1000">
+            <h1 class="display-3 fw-bold mb-4 text-shadow">Прозора Гуманітарна Допомога</h1>
+            <p class="lead mb-5 fs-4" style="max-width: 800px; margin: 0 auto;">Відстеження кожного вантажу від моменту вашого запиту до факту видачі. Нульова толерантність до зловживань.</p>
+            {% if not user.is_authenticated %}
+                <a href="{% url 'register' %}" class="btn btn-custom btn-lg me-3 px-5 py-3 shadow">Отримати допомогу</a>
+                <a href="#about" class="btn btn-outline-light btn-lg px-5 py-3 rounded-pill">Дізнатися більше</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <section id="stats" class="text-white" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); padding: 60px 0; position: relative; z-index: 2; box-shadow: 0 -10px 20px rgba(0,0,0,0.1);">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-4 mb-4 mb-md-0" data-aos="fade-up" data-aos-delay="100">
+                    <div class="stat-number">{{ total_requests|default:"0" }}</div>
+                    <p class="fs-5 text-white-50 text-uppercase" style="letter-spacing: 1px;">Отриманих запитів</p>
+                </div>
+                <div class="col-md-4 mb-4 mb-md-0" data-aos="fade-up" data-aos-delay="200">
+                    <div class="stat-number">{{ completed_requests|default:"0" }}</div>
+                    <p class="fs-5 text-white-50 text-uppercase" style="letter-spacing: 1px;">Виконаних замовлень</p>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="stat-number">{{ total_delivered|default:"0" }}</div>
+                    <p class="fs-5 text-white-50 text-uppercase" style="letter-spacing: 1px;">Одиниць допомоги видано</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="container">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <h2 class="fw-bold display-5" style="color: var(--primary-color);">Як працює наша система?</h2>
+                <p class="text-muted fs-5">Ми об'єднали волонтерів, координаторів та склади в єдину мережу.</p>
+            </div>
+            <div class="row text-center">
+                <div class="col-md-4 mb-4 feature-box" data-aos="fade-up" data-aos-delay="100">
+                    <div class="feature-icon">📝</div>
+                    <h4 class="fw-bold">1. Оформлення потреби</h4>
+                    <p class="text-muted">Зареєстровані заявники створюють запити з детальним описом. Система фіксує автора та час створення.</p>
+                </div>
+                <div class="col-md-4 mb-4 feature-box" data-aos="fade-up" data-aos-delay="200">
+                    <div class="feature-icon">📦</div>
+                    <h4 class="fw-bold">2. Складський облік</h4>
+                    <p class="text-muted">Комірники приймають вантажі. Кожен кілограм та кожна коробка обліковуються в реальному часі.</p>
+                </div>
+                <div class="col-md-4 mb-4 feature-box" data-aos="fade-up" data-aos-delay="300">
+                    <div class="feature-icon">🔗</div>
+                    <h4 class="fw-bold">3. Ланцюг видачі</h4>
+                    <p class="text-muted">Координатор списує товар під конкретний запит. Формується нерозривний зв'язок "Хто — Що — Кому".</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="gallery" style="background-color: white;">
+        <div class="container">
+            <h2 class="fw-bold text-center mb-5 display-5" style="color: var(--primary-color);" data-aos="fade-right">Галерея нашої роботи</h2>
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6" data-aos="flip-left" data-aos-delay="100">
+                    <img src="https://images.pexels.com/photos/6646917/pexels-photo-6646917.jpeg?auto=compress&cs=tinysrgb&w=600" class="img-fluid gallery-img" alt="Склад гуманітарної допомоги" style="object-fit: cover; height: 350px; width: 100%;">
+                </div>
+                <div class="col-lg-4 col-md-6" data-aos="flip-left" data-aos-delay="200">
+                    <img src="https://images.pexels.com/photos/6646921/pexels-photo-6646921.jpeg?auto=compress&cs=tinysrgb&w=600" class="img-fluid gallery-img" alt="Волонтери пакують коробки" style="object-fit: cover; height: 350px; width: 100%;">
+                </div>
+                <div class="col-lg-4 col-md-6" data-aos="flip-left" data-aos-delay="300">
+                    <img src="https://images.pexels.com/photos/6995220/pexels-photo-6995220.jpeg?auto=compress&cs=tinysrgb&w=600" class="img-fluid gallery-img" alt="Передача допомоги заявнику" style="object-fit: cover; height: 350px; width: 100%;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contacts" style="background-color: #0b132b; color: #ffffff;">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6 mb-5 mb-md-0" data-aos="fade-right">
+                    <h2 class="fw-bold display-5 mb-4 text-white">Залишилися питання?</h2>
+                    <p class="fs-5 text-white-50">Якщо у вас виникли проблеми з реєстрацією або ви є донором, звертайтеся за контактами нижче.</p>
+                    <ul class="list-unstyled mt-4 fs-5 text-white">
+                        <li class="mb-3">📍 <strong class="text-white">Адреса:</strong> м. Суми, вул. Римського-Корсакова, 2</li>
+                        <li class="mb-3">📞 <strong class="text-white">Телефон:</strong> +380 (50) 123-45-67</li>
+                        <li class="mb-3">📧 <strong class="text-white">Email:</strong> support@helpsystem.sumdu.edu.ua</li>
+                    </ul>
+                </div>
+                <div class="col-md-6" data-aos="fade-left">
+                    <div class="card shadow-lg" style="border-radius: 20px; border: none; background-color: #ffffff;">
+                        <div class="card-body p-4 p-md-5">
+                            <h4 class="mb-4 fw-bold text-dark text-center">Швидке повідомлення</h4>
+                            <form method="POST" action="">
+                                {% csrf_token %}
+                                <input type="hidden" name="feedback_form" value="1">
+                                
+                                <div class="mb-3">
+                                    <input type="text" name="name" class="form-control form-control-lg bg-light" placeholder="Ваше ім'я" required style="border: none;">
+                                </div>
+                                <div class="mb-3">
+                                    <input type="email" name="email" class="form-control form-control-lg bg-light" placeholder="Ваш Email" required style="border: none;">
+                                </div>
+                                <div class="mb-3">
+                                    <input type="text" name="subject" class="form-control form-control-lg bg-light" placeholder="Тема повідомлення" required style="border: none;">
+                                </div>
+                                <div class="mb-4">
+                                    <textarea name="message" class="form-control form-control-lg bg-light" rows="4" placeholder="Текст повідомлення..." required style="border: none;"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold" style="background-color: var(--primary-color); border: none; border-radius: 30px;">
+                                    🚀 Відправити
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="text-center py-4 text-white-50" style="background-color: #070c1a;">
+        <p class="mb-0">&copy; 2026 Help Coordination Center. СумДУ.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 800, 
+            once: true,    
+            offset: 100    
+        });
+    </script>
+</body>
+</html>
